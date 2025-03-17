@@ -1,0 +1,754 @@
+<!-- /qa_app/templates/qa_app/home.html -->
+
+{% extends 'qa_app/base.html' %}
+{% block content %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-transparent">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-robot me-2"></i>AI Assistant
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#"><i class="fas fa-home me-1"></i>Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-history me-1"></i>History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-info-circle me-1"></i>About</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Split View Container -->
+<div class="split-container">
+    <!-- Left Side - Book Reader -->
+    <div class="book-section">
+        <div class="book-header">
+            <h2 class="text-white mb-0">
+                <i class="fas fa-book-open me-2"></i>Atharva Veda Vol 2
+            </h2>
+            <div class="book-controls">
+                <button class="btn btn-sm btn-light me-2" id="prevPage">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span class="page-info text-white">Page <span id="currentPage">1</span> of <span
+                        id="totalPages">500</span></span>
+                <button class="btn btn-sm btn-light ms-2" id="nextPage">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        <div class="book-content glass-morphism">
+            <div id="pdf-viewer"></div>
+        </div>
+    </div>
+
+    <!-- Right Side - Main Content -->
+    <div class="qa-section">
+        <!-- Features Section -->
+        <div class="text-center mb-5 text-white">
+            <h1 class="display-4 fw-bold mb-4">Your AI Assistant</h1>
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <i class="fas fa-brain fa-2x mb-3"></i>
+                        <h5>Smart Responses</h5>
+                        <p class="small">Easy to use</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <i class="fas fa-bolt fa-2x mb-3"></i>
+                        <h5>Instant Answers</h5>
+                        <p class="small">Quick and accurate</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <i class="fas fa-lock fa-2x mb-3"></i>
+                        <h5>Secure Chat</h5>
+                        <p class="small">Your privacy matters</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Card -->
+        <div class="card shadow-lg border-0 rounded-lg glass-morphism">
+            <div class="card-header bg-transparent text-center py-4">
+                <h2 class="mb-0 text-white"><i class="fas fa-comments me-2"></i>Ask Anything</h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <div class="input-group">
+                            {{ form.question }}
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-paper-plane me-2"></i>Ask
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                {% if error %}
+                <div class="alert alert-danger mt-4 text-center fade-in" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Error:</strong> {{ error }}
+                </div>
+                {% endif %}
+
+                {% if question and answer %}
+                <div class="chat-container mt-4 fade-in">
+                    <div class="chat-message user-message">
+                        <div class="message-content">
+                            <h5 class="mb-2"><i class="fas fa-user-circle me-2"></i>Your Question</h5>
+                            <p>{{ question }}</p>
+                        </div>
+                    </div>
+                    <div class="chat-message ai-message">
+                        <div class="message-content">
+                            <h5 class="mb-2"><i class="fas fa-robot me-2"></i>AI Response</h5>
+                            <p>{{ answer }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Suggestions Section -->
+        <div class="row mt-4 g-3">
+            <div class="col-md-4">
+                <div class="suggestion-card" onclick="suggestQuestion('How does AI work?')">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    How does AI work?
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="suggestion-card" onclick="suggestQuestion('Tell me a fun fact')">
+                    <i class="fas fa-star me-2"></i>
+                    Tell me a fun fact
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="suggestion-card" onclick="suggestQuestion('What can you help me?')">
+                    <i class="fas fa-question-circle me-2"></i>
+                    What can you help me?
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+<!-- Team Footer Section -->
+<footer class="team-footer position-relative py-4">
+    <!-- Animated Background -->
+    <div class="footer-bg-animation"></div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="text-center mb-4">
+            <h4 class="text-white mb-3">
+                <i class="fas fa-code-branch me-2"></i>
+                Created with <i class="fas fa-heart text-danger mx-1"></i> by Our Team
+            </h4>
+            <p class="text-white-50 mb-4">
+                <i class="fas fa-calendar-alt me-2"></i>
+                &copy; 2025 All Rights Reserved
+            </p>
+        </div>
+
+        <!-- Team Members Grid -->
+        <div class="team-members-grid">
+            <!-- Team Member 1 -->
+            <div class="team-member">
+                <div class="member-avatar">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="member-hover">
+                        <i class="fas fa-code"></i>
+                    </div>
+                </div>
+                <h5 class="member-name">Arti Yuvraj Karche</h5>
+                <p class="member-role">Team Lead</p>
+            </div>
+
+            <!-- Team Member 2 -->
+            <div class="team-member">
+                <div class="member-avatar">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="member-hover">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                </div>
+                <h5 class="member-name">Amruta Prakash Deokate</h5>
+                <p class="member-role">Developer</p>
+            </div>
+
+            <!-- Team Member 3 -->
+            <div class="team-member">
+                <div class="member-avatar">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="member-hover">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                </div>
+                <h5 class="member-name">Sejal Bhausaheb Talekar</h5>
+                <p class="member-role">Designer</p>
+            </div>
+
+            <!-- Team Member 4 -->
+            <div class="team-member">
+                <div class="member-avatar">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="member-hover">
+                        <i class="fas fa-database"></i>
+                    </div>
+                </div>
+                <h5 class="member-name">Anushka Atul Shah</h5>
+                <p class="member-role">Developer</p>
+            </div>
+        </div>
+
+        <!-- Social Links -->
+        <div class="social-links mt-4">
+            <a href="#" class="social-link">
+                <i class="fab fa-github"></i>
+            </a>
+            <a href="#" class="social-link">
+                <i class="fab fa-linkedin"></i>
+            </a>
+            <a href="#" class="social-link">
+                <i class="fab fa-instagram"></i>
+            </a>
+        </div>
+    </div>
+</footer>
+
+<style>
+    /* Custom Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    /* Base Styles */
+   
+
+
+body {
+    background-image: url('https://images.unsplash.com/photo-1625580917212-e86139d26e1c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8aW5kaWFuJTIwY3VsdHVyZXxlbnwwfHwwfHx8MA%3D%3D');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: var(--text-light);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+
+    /* Gradient Animation */
+    @keyframes gradientBG {
+        0% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    /* Feature Cards */
+    .feature-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        backdrop-filter: blur(5px);
+        transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+
+    /* Chat Messages */
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .chat-message {
+        padding: 1rem;
+        border-radius: 1rem;
+        max-width: 80%;
+    }
+
+    /* Suggestion Cards */
+    .suggestion-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        color: white;
+    }
+
+    .suggestion-card:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    /* Animations */
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Input Styling */
+    .form-control {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: white;
+    }
+
+    .form-control::placeholder {
+        color: white !important; /* Set placeholder text color to white */
+        opacity: 1; /* Ensure full visibility */
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+    }
+
+    /* Team Footer Styles */
+    .team-footer {
+        background: rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+        padding: 3rem 0;
+        width: 100%;
+        bottom: 0;
+
+    }
+
+    /* Animated Background */
+    .footer-bg-animation {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg,
+                rgba(255, 255, 255, 0.1) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.1) 50%,
+                rgba(255, 255, 255, 0.1) 75%,
+                transparent 75%,
+                transparent);
+        background-size: 100px 100px;
+        animation: moveBackground 15s linear infinite;
+        opacity: 0.1;
+    }
+
+    @keyframes moveBackground {
+        0% {
+            background-position: 0 0;
+        }
+
+        100% {
+            background-position: 100px 100px;
+        }
+    }
+
+    /* Team Members Grid */
+    .team-members-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    /* Team Member Card */
+    .team-member {
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .team-member:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Member Avatar */
+    .member-avatar {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1rem;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .member-avatar i {
+        font-size: 2.5rem;
+        color: white;
+    }
+
+    .member-hover {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--primary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .team-member:hover .member-hover {
+        opacity: 1;
+    }
+
+    /* Member Details */
+    .member-name {
+        color: white;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .member-role {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+
+    /* Social Links */
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .social-link {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    .social-link:hover {
+        background: var(--primary-color);
+        transform: translateY(-3px);
+        color: white;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .team-members-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .team-member {
+            padding: 1rem;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .team-member {
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: calc(var(--animation-order) * 0.1s);
+    }
+
+    /* body {
+        background: linear-gradient(135deg, #1a0f3c, #4b2c83);
+        font-family: 'Poppins', sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+    } */
+
+    /* Split Container */
+    .split-container {
+        display: flex;
+        height: 100vh;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    /* Book Section */
+    .book-section {
+        flex: 1;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .book-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .book-content {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 10px;
+        padding: 2rem;
+        
+        overflow-y: auto;
+    }
+
+    /* QA Section */
+    .qa-section {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .qa-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    /* Glass Morphism */
+    .glass-morphism {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* Chat Styles */
+    .chat-container {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .chat-message {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border-radius: 10px;
+    }
+
+    .user-message {
+        background: rgb(199, 242, 255, 0.8);
+        margin-left: 2rem;
+    }
+
+    .ai-message {
+        background: rgba(190, 238, 253, 0.7);
+        margin-right: 2rem;
+    }
+
+    /* Form Styling */
+    .form-control {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.8rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #6e48aa, #9d50bb);
+        border: none;
+    }
+
+  
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .split-container {
+            flex-direction: column;
+        }
+
+        .book-section,
+        .qa-section {
+            flex: none;
+            height: 50vh;
+        }
+    }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+
+
+<script>
+    // PDF.js initialization
+
+    let currentPage = 1;
+    const pdfUrl = "/static/pdfs/Atharva.pdf";
+    // Update with actual PDF path
+
+    async function loadPDF() {
+        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        const pdf = await loadingTask.promise;
+        document.getElementById('totalPages').textContent = pdf.numPages;
+        renderPage(currentPage, pdf);
+    }
+
+    async function renderPage(pageNumber, pdf) {
+        const page = await pdf.getPage(pageNumber);
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const viewport = page.getViewport({ scale: 1.5 });
+
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderContext = {
+            canvasContext: context,
+            viewport: viewport
+        };
+
+        await page.render(renderContext).promise;
+
+        const viewer = document.getElementById('pdf-viewer');
+        viewer.innerHTML = '';
+        viewer.appendChild(canvas);
+    }
+
+    // Navigation controls
+    document.getElementById('prevPage').addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
+            document.getElementById('currentPage').textContent = currentPage;
+            loadPDF();
+        }
+    });
+
+    document.getElementById('nextPage').addEventListener('click', () => {
+        if (currentPage < parseInt(document.getElementById('totalPages').textContent)) {
+            currentPage++;
+            document.getElementById('currentPage').textContent = currentPage;
+            loadPDF();
+        }
+    });
+
+    // Initialize PDF viewer
+    loadPDF();
+
+    // Question suggestion function
+    function suggestQuestion(question) {
+        document.querySelector('#question').value = question;
+    }
+
+    // Form submission animation
+    document.querySelector('form').addEventListener('submit', function () {
+        const button = this.querySelector('button[type="submit"]');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        button.disabled = true;
+    });
+</script>
+
+<script>
+    function suggestQuestion(question) {
+        document.querySelector('#question').value = question;
+    }
+
+    // Add loading animation
+    document.querySelector('form').addEventListener('submit', function () {
+        const button = this.querySelector('button[type="submit"]');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        button.disabled = true;
+    });
+    // Add animation order to team members
+    document.querySelectorAll('.team-member').forEach((member, index) => {
+        member.style.setProperty('--animation-order', index + 1);
+    });
+
+    // Intersection Observer for animation on scroll
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.team-member').forEach(member => {
+        member.style.opacity = '0';
+        member.style.transform = 'translateY(20px)';
+        observer.observe(member);
+    });
+</script>
+{% endblock %}
